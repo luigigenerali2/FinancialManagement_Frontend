@@ -1,0 +1,103 @@
+<div class="container">
+  <div class="page-header">
+    <h2>Dashboard Financeiro</h2>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Carregando dados...
+  </div>
+
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="resumo && !loading" class="dashboard-grid fade-in">
+    <!-- Cartões de Resumo -->
+    <div class="card stats-card receita">
+      <div class="card-icon">💵</div>
+      <div class="card-content">
+        <h3>Total Receitas</h3>
+        <p class="value">{{ formatarMoeda(resumo.totalReceitas) }}</p>
+      </div>
+    </div>
+
+    <div class="card stats-card despesa">
+      <div class="card-icon">💸</div>
+      <div class="card-content">
+        <h3>Total Despesas</h3>
+        <p class="value">{{ formatarMoeda(resumo.totalDespesas) }}</p>
+      </div>
+    </div>
+
+    <div class="card stats-card saldo">
+      <div class="card-icon">💰</div>
+      <div class="card-content">
+        <h3>Saldo Mensal</h3>
+        <p class="value" [class.negative]="resumo.saldoMensal < 0">
+          {{ formatarMoeda(resumo.saldoMensal) }}
+        </p>
+      </div>
+    </div>
+
+    <div class="card stats-card economia">
+      <div class="card-icon">🎯</div>
+      <div class="card-content">
+        <h3>Economizado</h3>
+        <p class="value">{{ formatarMoeda(resumo.totalEconomizado) }}</p>
+      </div>
+    </div>
+
+    <!-- Detalhes -->
+    <div class="card details-card">
+      <h3>Informações Detalhadas</h3>
+      <div class="detail-row">
+        <span>Renda Mensal:</span>
+        <strong>{{ formatarMoeda(resumo.rendaMensal) }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Saldo Atual:</span>
+        <strong>{{ formatarMoeda(resumo.saldoAtual) }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Mês de Referência:</span>
+        <strong>{{ resumo.mesReferencia }}</strong>
+      </div>
+      
+      <div class="progress-bar">
+        <div class="progress-label">
+          <span>Gastos do Mês</span>
+          <span>{{ getPercentualGasto().toFixed(1) }}%</span>
+        </div>
+        <div class="progress">
+          <div class="progress-fill" [style.width.%]="getPercentualGasto()"
+               [class.warning]="getPercentualGasto() > 80"
+               [class.danger]="getPercentualGasto() > 100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Últimas Transações -->
+    <div class="card transactions-card">
+      <h3>Últimas Transações</h3>
+      <div *ngIf="resumo.transacoes.length === 0" class="empty-state">
+        Nenhuma transação registrada
+      </div>
+      <div class="transaction-list" *ngIf="resumo.transacoes.length > 0">
+        <div *ngFor="let transacao of resumo.transacoes.slice(0, 5)" class="transaction-item">
+          <div class="transaction-info">
+            <span class="transaction-icon" [class]="transacao.tipo.toLowerCase()">
+              {{ transacao.tipo === 'RECEITA' ? '💰' : '💸' }}
+            </span>
+            <div>
+              <p class="transaction-desc">{{ transacao.descricao }}</p>
+              <p class="transaction-date">{{ transacao.data }}</p>
+            </div>
+          </div>
+          <span class="transaction-value" [class]="transacao.tipo.toLowerCase()">
+            {{ transacao.tipo === 'RECEITA' ? '+' : '-' }} {{ formatarMoeda(transacao.valor) }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

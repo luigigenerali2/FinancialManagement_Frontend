@@ -1,0 +1,157 @@
+<div class="container">
+  <div class="page-header">
+    <h2>Gerenciar Transações</h2>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success">
+    {{ success }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    {{ error }}
+  </div>
+
+  <!-- Resumo Rápido -->
+  <div class="quick-stats" *ngIf="transacoes.length > 0">
+    <div class="stat-item receita">
+      <span class="label">Receitas:</span>
+      <span class="value">{{ formatarMoeda(getTotalReceitas()) }}</span>
+    </div>
+    <div class="stat-item despesa">
+      <span class="label">Despesas:</span>
+      <span class="value">{{ formatarMoeda(getTotalDespesas()) }}</span>
+    </div>
+    <div class="stat-item saldo">
+      <span class="label">Saldo:</span>
+      <span class="value" [class.negative]="getSaldo() < 0">{{ formatarMoeda(getSaldo()) }}</span>
+    </div>
+  </div>
+
+  <!-- Formulário -->
+  <div class="card form-card fade-in">
+    <h3>{{ editando ? 'Editar Transação' : 'Nova Transação' }}</h3>
+
+    <form (ngSubmit)="salvar()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tipo">Tipo *</label>
+          <select 
+            id="tipo" 
+            [(ngModel)]="transacaoForm.tipo" 
+            name="tipo"
+            required>
+            <option *ngFor="let tipo of tiposTransacao" [value]="tipo">
+              {{ tipo }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="valor">Valor *</label>
+          <input 
+            type="number" 
+            id="valor" 
+            [(ngModel)]="transacaoForm.valor" 
+            name="valor"
+            placeholder="0.00"
+            step="0.01"
+            min="0.01"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="data">Data *</label>
+          <input 
+            type="date" 
+            id="data" 
+            [(ngModel)]="transacaoForm.data" 
+            name="data"
+            required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="descricao">Descrição *</label>
+          <input 
+            type="text" 
+            id="descricao" 
+            [(ngModel)]="transacaoForm.descricao" 
+            name="descricao"
+            placeholder="Digite a descrição"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="categoria">Categoria</label>
+          <input 
+            type="text" 
+            id="categoria" 
+            [(ngModel)]="transacaoForm.categoria" 
+            name="categoria"
+            placeholder="Ex: Alimentação, Transporte">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ editando ? 'Atualizar' : 'Cadastrar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelar()" *ngIf="editando">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista de Transações -->
+  <div class="card fade-in">
+    <h3>Transações Registradas</h3>
+    
+    <div *ngIf="loading" class="loading">
+      Carregando transações...
+    </div>
+
+    <div *ngIf="transacoes.length === 0 && !loading" class="empty-state">
+      Nenhuma transação registrada
+    </div>
+
+    <div class="table-responsive" *ngIf="transacoes.length > 0 && !loading">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let transacao of transacoes">
+            <td>{{ formatarData(transacao.data) }}</td>
+            <td>
+              <span class="badge" [class]="transacao.tipo.toLowerCase()">
+                {{ transacao.tipo }}
+              </span>
+            </td>
+            <td>{{ transacao.descricao }}</td>
+            <td>{{ transacao.categoria || '-' }}</td>
+            <td class="valor" [class]="transacao.tipo.toLowerCase()">
+              {{ formatarMoeda(transacao.valor) }}
+            </td>
+            <td class="actions">
+              <button class="btn btn-sm btn-primary" (click)="editar(transacao)">
+                ✏️ Editar
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deletar(transacao.id!)">
+                🗑️ Deletar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

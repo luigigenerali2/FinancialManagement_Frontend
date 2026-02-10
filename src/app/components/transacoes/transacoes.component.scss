@@ -1,0 +1,229 @@
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 20px;
+
+  h2 {
+    font-size: 28px;
+    color: var(--dark-color);
+    margin: 0;
+  }
+
+  .form-group {
+    margin-bottom: 0;
+    min-width: 250px;
+  }
+}
+
+.alert {
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  animation: fadeIn 0.3s ease;
+
+  &.alert-success {
+    background: rgba(80, 200, 120, 0.1);
+    color: var(--secondary-color);
+    border-left: 4px solid var(--secondary-color);
+  }
+
+  &.alert-error {
+    background: rgba(231, 76, 60, 0.1);
+    color: var(--danger-color);
+    border-left: 4px solid var(--danger-color);
+  }
+}
+
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+
+  .stat-item {
+    background: var(--card-background);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .value {
+      font-size: 24px;
+      font-weight: 700;
+      
+      &.negative {
+        color: var(--danger-color);
+      }
+    }
+
+    &.receita {
+      border-left: 4px solid var(--secondary-color);
+      
+      .value {
+        color: var(--secondary-color);
+      }
+    }
+
+    &.despesa {
+      border-left: 4px solid var(--danger-color);
+      
+      .value {
+        color: var(--danger-color);
+      }
+    }
+
+    &.saldo {
+      border-left: 4px solid var(--primary-color);
+      
+      .value {
+        color: var(--primary-color);
+      }
+    }
+  }
+}
+
+.form-card {
+  h3 {
+    margin-bottom: 24px;
+    color: var(--dark-color);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  
+  thead {
+    background: var(--background-color);
+    
+    th {
+      padding: 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--dark-color);
+      border-bottom: 2px solid var(--border-color);
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.3s ease;
+
+      &:hover {
+        background: var(--background-color);
+      }
+
+      td {
+        padding: 16px;
+        color: var(--text-color);
+        
+        &.actions {
+          display: flex;
+          gap: 8px;
+        }
+
+        &.valor {
+          font-weight: 700;
+
+          &.receita {
+            color: var(--secondary-color);
+          }
+
+          &.despesa {
+            color: var(--danger-color);
+          }
+        }
+      }
+    }
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &.receita {
+    background: rgba(80, 200, 120, 0.2);
+    color: var(--secondary-color);
+  }
+
+  &.despesa {
+    background: rgba(231, 76, 60, 0.2);
+    color: var(--danger-color);
+  }
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-secondary);
+
+  a {
+    color: var(--primary-color);
+    font-weight: 500;
+  }
+}
+
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .table-responsive {
+    font-size: 14px;
+  }
+
+  .data-table {
+    thead th,
+    tbody td {
+      padding: 12px 8px;
+    }
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

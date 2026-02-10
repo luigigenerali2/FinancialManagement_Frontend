@@ -1,0 +1,171 @@
+<div class="container">
+  <div class="page-header">
+    <h2>Gerenciar Objetivos</h2>
+    
+    <div class="header-actions">
+      <div class="checkbox-group">
+        <label>
+          <input type="checkbox" [(ngModel)]="apenasAtivos" (change)="onApenasAtivosChange()">
+          Apenas ativos
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="success" class="alert alert-success">
+    {{ success }}
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    {{ error }}
+  </div>
+
+  <!-- Formulário -->
+  <div class="card form-card fade-in">
+    <h3>{{ editando ? 'Editar Objetivo' : 'Novo Objetivo' }}</h3>
+
+    <form (ngSubmit)="salvar()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="valorTotal">Valor Total *</label>
+          <input 
+            type="number" 
+            id="valorTotal" 
+            [(ngModel)]="objetivoForm.valorTotal" 
+            name="valorTotal"
+            placeholder="0.00"
+            step="0.01"
+            min="0.01"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="mesesParaAtingir">Meses para Atingir *</label>
+          <input 
+            type="number" 
+            id="mesesParaAtingir" 
+            [(ngModel)]="objetivoForm.mesesParaAtingir" 
+            name="mesesParaAtingir"
+            placeholder="12"
+            min="1"
+            required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="descricao">Descrição *</label>
+          <input 
+            type="text" 
+            id="descricao" 
+            [(ngModel)]="objetivoForm.descricao" 
+            name="descricao"
+            placeholder="Ex: Viagem para Europa, Compra de carro"
+            required>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ editando ? 'Atualizar' : 'Cadastrar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelar()" *ngIf="editando">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista de Objetivos -->
+  <div class="card fade-in">
+    <h3>Objetivos Cadastrados</h3>
+    
+    <div *ngIf="loading" class="loading">
+      Carregando objetivos...
+    </div>
+
+    <div *ngIf="objetivos.length === 0 && !loading" class="empty-state">
+      Nenhum objetivo registrado
+    </div>
+
+    <div class="objetivos-grid" *ngIf="objetivos.length > 0 && !loading">
+      <div *ngFor="let objetivo of objetivos" class="objetivo-card">
+        <div class="objetivo-header">
+          <h4>{{ objetivo.descricao }}</h4>
+          <span class="status-badge" [class.ativo]="objetivo.ativo" [class.inativo]="!objetivo.ativo">
+            {{ objetivo.ativo ? '✓ Ativo' : '✗ Inativo' }}
+          </span>
+        </div>
+
+        <div class="objetivo-values">
+          <div class="value-item">
+            <span class="label">Meta:</span>
+            <span class="value">{{ formatarMoeda(objetivo.valorTotal) }}</span>
+          </div>
+          <div class="value-item">
+            <span class="label">Economizado:</span>
+            <span class="value success">{{ formatarMoeda(objetivo.valorEconomizado || 0) }}</span>
+          </div>
+          <div class="value-item">
+            <span class="label">Faltam:</span>
+            <span class="value danger">{{ formatarMoeda(objetivo.valorTotal - (objetivo.valorEconomizado || 0)) }}</span>
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-label">
+            <span>Progresso</span>
+            <span>{{ getPercentualAtingido(objetivo).toFixed(1) }}%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-fill" 
+                 [style.width.%]="getPercentualAtingido(objetivo)"
+                 [class.complete]="getPercentualAtingido(objetivo) >= 100"></div>
+          </div>
+        </div>
+
+        <div class="projecao" *ngIf="getProjecao(objetivo.id!)">
+          <div class="projecao-item">
+            <span>📅 Conclusão estimada:</span>
+            <strong>{{ formatarData(getProjecao(objetivo.id!)!.dataPrevisaoConclusao) }}</strong>
+          </div>
+          <div class="projecao-item">
+            <span>💰 Valor mensal necessário:</span>
+            <strong>{{ formatarMoeda(getProjecao(objetivo.id!)!.economizarPorMes) }}</strong>
+          </div>
+          <div class="projecao-item">
+            <span>⏳ Meses restantes:</span>
+            <strong>{{ getProjecao(objetivo.id!)!.mesesRestantesCalculado }}</strong>
+          </div>
+        </div>
+
+        <div class="adicionar-valor-section">
+          <div class="form-group-inline">
+            <input 
+              type="number" 
+              [(ngModel)]="adicionarValorForm.valor"
+              (focus)="adicionarValorForm.objetivoId = objetivo.id!"
+              placeholder="Adicionar valor"
+              step="0.01"
+              min="0.01">
+            <button 
+              class="btn btn-success" 
+              (click)="adicionarValor(objetivo.id!)"
+              [disabled]="adicionarValorForm.objetivoId !== objetivo.id || adicionarValorForm.valor <= 0">
+              💸 Adicionar
+            </button>
+          </div>
+        </div>
+
+        <div class="objetivo-actions">
+          <button class="btn btn-sm btn-primary" (click)="editar(objetivo)">
+            ✏️ Editar
+          </button>
+          <button class="btn btn-sm btn-danger" (click)="deletar(objetivo.id!)">
+            🗑️ Deletar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
